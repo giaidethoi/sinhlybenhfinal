@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bộ Đề Sinh Lý - Dược Lý - Bệnh Lý</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F4; --card:#FFFFFF; --ink:#182233; --muted:#5C6779; --line:#D9DEE5; --line-soft:#E7EAEF;
+    --teal:#0E7C86; --teal-dk:#0A5E66; --teal-tint:#E3F1F1;
+    --gold:#C4870F; --gold-tint:#FBF0DA;
+    --rose:#B23A48; --rose-tint:#F8E7E8;
+    --cat-sinhly:#2F6FB0; --cat-sinhly-tint:#E7EFF8;
+    --cat-duoc:#7C4FC4; --cat-duoc-tint:#F0E9FA;
+    --cat-benhly:#B4425B; --cat-benhly-tint:#F8E7EC;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--paper); color:var(--ink);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 14px 70px;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .container{ width:100%; max-width:680px; }
+
+  /* ---------- Header ---------- */
+  header{ text-align:center; margin-bottom:22px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--teal-dk); font-weight:600; margin-bottom:6px;
+  }
+  h1{ font-size:1.55rem; font-weight:800; margin:0 0 4px; letter-spacing:-.01em; }
+  .subtitle{ color:var(--muted); font-size:.85rem; font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- Folder tabs ---------- */
+  .tabs{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+  .tab{
+    padding:9px 15px 8px; border-radius:10px 10px 0 0; background:var(--card); border:1.5px solid var(--line);
+    border-bottom:none; color:var(--muted); cursor:pointer; font-size:.8rem; font-weight:600; user-select:none;
+    position:relative; top:2px; transition:.15s;
+  }
+  .tab .dot{ display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  .tab:hover{ color:var(--ink); }
+  .tab.active{ top:0; border-bottom:3px solid; color:var(--ink); box-shadow:0 -2px 8px rgba(0,0,0,.04); }
+  .tab[data-key="all"].active{ border-bottom-color:var(--teal); }
+  .tab[data-key="sinhly"].active{ border-bottom-color:var(--cat-sinhly); }
+  .tab[data-key="duoc"].active{ border-bottom-color:var(--cat-duoc); }
+  .tab[data-key="benhly"].active{ border-bottom-color:var(--cat-benhly); }
+  .tab[data-key="sinhly"] .dot{ background:var(--cat-sinhly); }
+  .tab[data-key="duoc"] .dot{ background:var(--cat-duoc); }
+  .tab[data-key="benhly"] .dot{ background:var(--cat-benhly); }
+  .tab[data-key="all"] .dot{ background:var(--teal); }
+
+  /* ---------- Buttons ---------- */
+  .toolbar{ display:flex; justify-content:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .btn{
+    padding:11px 18px; border-radius:10px; border:1.5px solid var(--line); background:var(--card);
+    color:var(--ink); cursor:pointer; font-size:.86rem; font-weight:600; font-family:inherit; transition:.15s;
+  }
+  .btn:hover{ border-color:var(--teal); color:var(--teal-dk); }
+  .btn.primary{ background:var(--teal); color:#fff; border-color:var(--teal); }
+  .btn.primary:hover{ background:var(--teal-dk); border-color:var(--teal-dk); color:#fff; }
+  .btn.ghost{ background:transparent; border-color:transparent; color:var(--muted); }
+  .btn.ghost:hover{ color:var(--rose); }
+  select{
+    padding:9px 10px; border-radius:10px; background:var(--card); color:var(--ink); border:1.5px solid var(--line);
+    font-family:'IBM Plex Mono',monospace; font-size:.82rem;
+  }
+  .opt-label{ align-self:center; color:var(--muted); font-size:.8rem; font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- Home stats ---------- */
+  .statgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px; }
+  .statcard{
+    background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:14px 8px; text-align:center;
+  }
+  .statcard .num{ font-family:'IBM Plex Mono',monospace; font-size:1.35rem; font-weight:700; color:var(--teal-dk); }
+  .statcard .lbl{ color:var(--muted); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; margin-top:2px; font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Quiz header row ---------- */
+  .quiz-topbar{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:'IBM Plex Mono',monospace;
+    font-size:.8rem; color:var(--muted);
+  }
+  .quiz-topbar b{ color:var(--ink); }
+  .streak-badge{ color:var(--gold); font-weight:700; }
+  #timerBox.warn{ color:var(--rose); }
+  .progress-wrap{ background:var(--line-soft); border-radius:999px; height:6px; overflow:hidden; margin-bottom:16px; }
+  .progress-bar{ height:100%; background:var(--teal); width:0%; transition:width .3s; }
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:0;
+    box-shadow:0 6px 20px rgba(24,34,51,.06); animation:fadeIn .25s ease; position:relative; overflow:hidden;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .card-strip{ height:5px; width:100%; background:var(--teal); }
+  .card-strip.sinhly{ background:var(--cat-sinhly); }
+  .card-strip.duoc{ background:var(--cat-duoc); }
+  .card-strip.benhly{ background:var(--cat-benhly); }
+  .card-body{ padding:22px; }
+  .qmeta{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .qtag{
+    font-family:'IBM Plex Mono',monospace; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em;
+    font-weight:700; padding:3px 9px; border-radius:6px;
+  }
+  .qtag.sinhly{ color:var(--cat-sinhly); background:var(--cat-sinhly-tint); }
+  .qtag.duoc{ color:var(--cat-duoc); background:var(--cat-duoc-tint); }
+  .qtag.benhly{ color:var(--cat-benhly); background:var(--cat-benhly-tint); }
+  .qid{ font-family:'IBM Plex Mono',monospace; font-size:.75rem; color:var(--muted); }
+  .qtext{ font-size:1.08rem; line-height:1.55; margin-bottom:20px; font-weight:600; }
+
+  .options{ display:flex; flex-direction:column; gap:9px; }
+  .option{
+    display:flex; gap:12px; align-items:flex-start; text-align:left; padding:12px 14px; border-radius:10px;
+    background:var(--paper); border:1.5px solid var(--line); cursor:pointer; transition:.13s; font-size:.94rem;
+  }
+  .option:hover:not(.disabled){ border-color:var(--teal); background:var(--teal-tint); }
+  .option .letter{
+    flex:none; width:24px; height:24px; border-radius:6px; background:var(--card); border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.76rem; color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .option.correct{ border-color:var(--teal); background:var(--teal-tint); }
+  .option.correct .letter{ background:var(--teal); color:#fff; border-color:var(--teal); }
+  .option.wrong{ border-color:var(--rose); background:var(--rose-tint); }
+  .option.wrong .letter{ background:var(--rose); color:#fff; border-color:var(--rose); }
+  .option.disabled{ cursor:default; }
+
+  /* stamp effect */
+  .stamp{
+    position:absolute; top:18px; right:18px; font-family:'IBM Plex Mono',monospace; font-weight:800;
+    font-size:.95rem; letter-spacing:.08em; text-transform:uppercase; padding:6px 14px; border-radius:8px;
+    border:2.5px solid; transform:rotate(-8deg) scale(0.6); opacity:0; pointer-events:none;
+    animation:stampIn .35s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  .stamp.good{ color:var(--teal-dk); border-color:var(--teal); background:rgba(14,124,134,.08); }
+  .stamp.bad{ color:var(--rose); border-color:var(--rose); background:rgba(178,58,72,.08); }
+  @keyframes stampIn{ to{ transform:rotate(-8deg) scale(1); opacity:1; } }
+
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; padding:16px 22px 20px; border-top:1px solid var(--line-soft); }
+
+  /* ---------- Result ---------- */
+  .result-card{ text-align:center; padding:38px 24px; }
+  .result-score{ font-family:'IBM Plex Mono',monospace; font-size:2.6rem; font-weight:800; color:var(--teal-dk); margin:10px 0 2px; }
+  .result-pct{ font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:.9rem; margin-bottom:14px; }
+  .result-msg{ color:var(--muted); margin-bottom:22px; font-size:.95rem; }
+  .review-item{ text-align:left; background:var(--card); border:1.5px solid var(--line); border-left:4px solid var(--rose); border-radius:10px; padding:13px 15px; margin-bottom:9px; font-size:.86rem; }
+  .review-item .rq{ font-weight:700; margin-bottom:7px; }
+  .review-item .ra{ color:var(--muted); margin-bottom:2px;}
+  .review-item .ra.correct{ color:var(--teal-dk); font-weight:600; }
+
+  #confetti-canvas{ position:fixed; inset:0; pointer-events:none; z-index:999; }
+  .hidden{ display:none !important; }
+  @media (max-width:480px){ .qtext{font-size:1rem;} h1{font-size:1.3rem;} .statgrid{gap:7px;} }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+  <header>
+    <div class="eyebrow">Bộ câu hỏi ôn tập · Y khoa</div>
+    <h1>Sinh Lý · Dược Lý · Bệnh Lý</h1>
+    <div class="subtitle">120 CÂU TRẮC NGHIỆM — BẢN CHUẨN XÁC</div>
+  </header>
+
+  <div id="setupScreen">
+    <div class="tabs" id="tabList"></div>
+    <div class="toolbar">
+      <button class="btn primary" id="startBtn">▶ Bắt đầu ôn tập</button>
+      <button class="btn" id="examBtn">⏱ Chế độ thi</button>
+    </div>
+    <div class="toolbar" id="examOptions" style="display:none;">
+      <span class="opt-label">Số câu</span>
+      <select id="examCount">
+        <option value="20">20</option>
+        <option value="30">30</option>
+        <option value="50" selected>50</option>
+        <option value="120">120</option>
+      </select>
+      <span class="opt-label">Thời gian</span>
+      <select id="examTime">
+        <option value="600">10 phút</option>
+        <option value="900" selected>15 phút</option>
+        <option value="1200">20 phút</option>
+        <option value="1800">30 phút</option>
+      </select>
+      <button class="btn primary" id="examStartBtn">Vào thi</button>
+    </div>
+    <div class="statgrid">
+      <div class="statcard"><div class="num" id="bestScore">--</div><div class="lbl">Điểm cao nhất</div></div>
+      <div class="statcard"><div class="num" id="bestStreak">--</div><div class="lbl">Streak kỷ lục</div></div>
+      <div class="statcard"><div class="num" id="totalAttempts">0</div><div class="lbl">Lượt làm</div></div>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="quiz-topbar">
+      <span>Câu <b id="qIndex">1</b> / <span id="qTotal">0</span></span>
+      <span class="streak-badge">🔥 <span id="streakNum">0</span></span>
+      <span id="timerBox" class="hidden">⏱ --:--</span>
+      <span>Điểm <b id="scoreNum">0</b></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="card">
+      <div class="card-strip" id="cardStrip"></div>
+      <div class="card-body">
+        <div class="qmeta">
+          <span class="qtag" id="qCatTag">Chủ đề</span>
+          <span class="qid mono" id="qIdTag">Q-001</span>
+        </div>
+        <div class="qtext" id="qText">Câu hỏi...</div>
+        <div class="options" id="optionsList"></div>
+      </div>
+      <div class="footer-row">
+        <button class="btn ghost" id="quitBtn">✕ Thoát</button>
+        <button class="btn primary hidden" id="nextBtn">Câu tiếp →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <div class="card result-card">
+      <div class="card-strip" style="position:absolute;top:0;left:0;"></div>
+      <div style="font-size:2.4rem;" id="resultEmoji">🎯</div>
+      <div class="result-score" id="resultScore">0 / 0</div>
+      <div class="result-pct" id="resultPct">0%</div>
+      <div class="result-msg" id="resultMsg">Hoàn thành!</div>
+      <div class="toolbar">
+        <button class="btn primary" id="reviewBtn">Xem lại đáp án</button>
+        <button class="btn" id="restartBtn">Làm lại</button>
+        <button class="btn ghost" id="homeBtn">Về trang chính</button>
+      </div>
+    </div>
+    <div id="reviewList" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<script>
+const QUIZ_DATA = {"categories": {"sinhly": "Sinh lý học", "duoc": "Dược lý học", "benhly": "Bệnh lý học"}, "questions": [{"id": 1, "q": "Các thuốc khó hấp thu được qua đường tiêu hóa, khi uống sẽ thải trừ chủ yếu qua đường nào?", "options": {"A": "Tiêu hóa", "B": "Tuyến mồ hôi", "C": "Hơi thở", "D": "Nước tiểu"}, "answer": "A", "cat": "duoc"}, {"id": 2, "q": "Bệnh nhân bị đái tháo nhạt (do thiếu ADH) sẽ có đặc điểm nước tiểu như thế nào?", "options": {"A": "Lượng nước tiểu ít, có lẫn máu", "B": "Lượng nước tiểu rất nhiều, loãng (tỷ trọng thấp)", "C": "Lượng nước tiểu ít, cô đặc (tỷ trọng cao)", "D": "Lượng nước tiểu bình thường nhưng nhiều đường"}, "answer": "B", "cat": "sinhly"}, {"id": 3, "q": "Đánh giá các tầng nấc huy động năng lượng từ glucose trong một tế bào cơ khi chuyển từ nghỉ ngơi sang hoạt động gắng sức tối đa (ví dụ: nâng tạ nặng). Thứ tự nào sau đây là đúng?", "options": {"A": "ATP có sẵn -> Chu trình Krebs -> Chuỗi chuyền electron", "B": "ATP có sẵn -> Creatine Phosphate -> Đường phân kỵ khí từ glycogen tại cơ", "C": "Oxy hóa acid béo -> ATP có sẵn -> Đường phân kỵ khí", "D": "Đường phân kỵ khí -> Creatine Phosphate -> ATP có sẵn"}, "answer": "B", "cat": "sinhly"}, {"id": 4, "q": "Các ion như potassium (K+), magnesium (Mg2+) và phosphate (PO4 3-) là những chất điện giải phân bố chủ yếu ở đâu?", "options": {"A": "Dịch gian bào (mô kẽ)", "B": "Huyết tương", "C": "Dịch nội bào (bên trong tế bào)", "D": "Dịch ngoại bào (trong lòng mạch)"}, "answer": "C", "cat": "sinhly"}, {"id": 5, "q": "Mất nhiệt qua bức xạ (radiation) là quá trình như thế nào?", "options": {"A": "Sự truyền nhiệt trực tiếp khi cơ thể chạm vào một vật thể lạnh hơn.", "B": "Phát ra các sóng điện từ (tia hồng ngoại) từ cơ thể ra môi trường xung quanh.", "C": "Trao đổi nhiệt thông qua các luồng không khí liên tục thổi qua da.", "D": "Nước chuyển từ thể lỏng sang thể khí trên bề mặt da."}, "answer": "B", "cat": "sinhly"}, {"id": 6, "q": "Đường dùng thuốc nào sau đây được sử dụng làm chuẩn (sinh khả dụng tuyệt đối bằng 100%) để so sánh và đánh giá sinh khả dụng của các đường dùng khác?", "options": {"A": "Tiêm tĩnh mạch", "B": "Tiêm bắp", "C": "Đường uống", "D": "Đặt trực tràng"}, "answer": "A", "cat": "duoc"}, {"id": 7, "q": "Cách hiểu đúng về quá trình thải trừ thuốc qua đường tiêu hóa là gì?", "options": {"A": "Những thuốc dùng đường uống không hấp thu qua tiêu hóa đều được thải trừ qua phân.", "B": "Thải trừ qua phân luôn đi kèm với chu kỳ ruột - gan.", "C": "Thuốc chỉ thải trừ qua phân nếu được tiêm tĩnh mạch.", "D": "Mọi loại thuốc đều được đào thải qua phân."}, "answer": "A", "cat": "duoc"}, {"id": 8, "q": "Một vết thương nhỏ ở da bị nhiễm tụ cầu vàng (Staphylococcus aureus). Cơ thể sẽ có xu hướng hình thành phản ứng viêm nào để khu trú ổ nhiễm trùng?", "options": {"A": "Gây ra một ổ loét hoại tử bã đậu.", "B": "Viêm thanh dịch lan rộng vô tổ chức.", "C": "Hình thành một ổ áp xe (ổ mủ).", "D": "Tăng sinh mạnh mẽ tổ chức hạt mạn tính."}, "answer": "C", "cat": "benhly"}, {"id": 9, "q": "Giai đoạn tái phân cực (repolarization) của điện thế hoạt động chủ yếu do sự kiện nào gây ra?", "options": {"A": "Sự gia tăng hoạt động của bơm Na+-K+ ATPase.", "B": "Sự đóng của kênh Na+ và mở của kênh K+ cổng điện thế.", "C": "Sự tràn vào của ion Ca2+ qua kênh cổng điện thế.", "D": "Sự mở của kênh Na+ và đóng của kênh K+ cổng điện thế."}, "answer": "B", "cat": "sinhly"}, {"id": 10, "q": "Bệnh xơ nang (Cystic Fibrosis) là do đột biến gen mã hóa cho một protein kênh trên màng. Protein kênh này có chức năng vận chuyển ion nào?", "options": {"A": "Kênh Clo (Cl-)", "B": "Kênh Canxi (Ca2+)", "C": "Kênh Natri (Na+)", "D": "Kênh Kali (K+)"}, "answer": "A", "cat": "sinhly"}, {"id": 11, "q": "Loại protein nào trên màng tế bào giúp vận chuyển các ion như Na+, K+?", "options": {"A": "Enzyme màng", "B": "Protein kênh", "C": "Glycoprotein bề mặt", "D": "Protein cấu trúc"}, "answer": "B", "cat": "sinhly"}, {"id": 12, "q": "Các chất gây sốt ngoại sinh (ví dụ: lipopolysaccharide từ vi khuẩn) gây sốt bằng cách nào?", "options": {"A": "Tác động trực tiếp lên trung tâm điều nhiệt ở hành não.", "B": "Gây co mạch ngoại vi đột ngột.", "C": "Ức chế quá trình sinh nhiệt của các cơ vân.", "D": "Kích thích các tế bào miễn dịch (đại thực bào) của cơ thể sản xuất ra các chất gây sốt nội sinh (cytokine)."}, "answer": "D", "cat": "benhly"}, {"id": 13, "q": "Globulin trong huyết tương được chia thành alpha, beta và gamma. Chức năng chính của gamma-globulin là gì?", "options": {"A": "Đóng vai trò là các kháng thể trong đáp ứng miễn dịch.", "B": "Vận chuyển oxy và CO2.", "C": "Tham gia trực tiếp vào quá trình đông máu.", "D": "Duy trì áp suất keo của máu."}, "answer": "A", "cat": "sinhly"}, {"id": 14, "q": "Sự di chuyển của các phân tử từ nơi có nồng độ cao đến nơi có nồng độ thấp hơn do nhiệt năng được gọi là gì?", "options": {"A": "Vận chuyển tích cực", "B": "Hiện tượng thẩm thấu", "C": "Hiện tượng khuếch tán thụ động đơn thuần", "D": "Ẩm bào"}, "answer": "C", "cat": "sinhly"}, {"id": 15, "q": "Dấu hiệu lâm sàng nào sau đây thường gặp ở bệnh nhân mất nước nặng?", "options": {"A": "Nước tiểu nhiều, loãng", "B": "Phù toàn thân, tăng cân", "C": "Huyết áp tăng, nhịp tim chậm", "D": "Mặt trũng, da khô, khát nước"}, "answer": "D", "cat": "sinhly"}, {"id": 16, "q": "Mặc nhiều lớp quần áo mỏng giúp giữ ấm hiệu quả hơn một lớp quần áo dày. Nguyên tắc vật lý chính ở đây là gì?", "options": {"A": "Lực ma sát giữa các lớp quần áo tạo ra thêm một lượng nhiệt đáng kể.", "B": "Quần áo mỏng làm giảm hoàn toàn quá trình đối lưu không khí ngoài da.", "C": "Quần áo mỏng dễ dàng hấp thu nhiều bức xạ nhiệt từ mặt trời hơn.", "D": "Các lớp không khí bị giữ lại giữa các lớp quần áo đóng vai trò cách nhiệt hiệu quả."}, "answer": "D", "cat": "sinhly"}, {"id": 17, "q": "Đặc điểm của quá trình thải trừ thuốc qua thận là:", "options": {"A": "Khuếch tán thụ động từ mạch máu quanh ống thận vào quai Henle.", "B": "Chủ yếu bài tiết qua ống lượn gần và không tái hấp thu.", "C": "Diễn ra theo cơ chế lọc qua cầu thận, tái hấp thu ở ống thận và bài tiết qua ống thận.", "D": "Chỉ thông qua cơ chế lọc thụ động ở cầu thận."}, "answer": "C", "cat": "duoc"}, {"id": 18, "q": "Cách tác dụng của Penicillin trên tế bào vi khuẩn Gram (+) thuộc phân loại nào dưới đây?", "options": {"A": "Tác dụng cơ học", "B": "Tác dụng đặc hiệu", "C": "Tác dụng không đặc hiệu", "D": "Tác dụng vật lý"}, "answer": "B", "cat": "duoc"}, {"id": 19, "q": "Chức năng bảo vệ của dịch não tủy được thể hiện như thế nào?", "options": {"A": "Làm tăng áp lực nội sọ để ngăn chặn sự xâm nhập của virus.", "B": "Tiết ra hormone điều hòa giấc ngủ.", "C": "Tạo ra một lớp đệm lỏng làm giảm tác động của các sang chấn cơ học lên não.", "D": "Cung cấp một lượng lớn kháng thể để tiêu diệt trực tiếp vi khuẩn."}, "answer": "C", "cat": "sinhly"}, {"id": 20, "q": "\"Cơn bão cytokine\" (cytokine storm) là một tình trạng nguy hiểm vì sao?", "options": {"A": "Vì nó làm suy giảm hoàn toàn hệ miễn dịch, khiến vi khuẩn dễ dàng nhân lên.", "B": "Vì nó gây ra một phản ứng viêm toàn thân không thể kiểm soát, dẫn đến tổn thương đa cơ quan.", "C": "Vì nó phá hủy hoàn toàn hồng cầu gây thiếu máu cấp tính.", "D": "Vì nó làm đông máu rải rác trong lòng mạch ngay tức khắc gây đột quỵ."}, "answer": "B", "cat": "benhly"}, {"id": 21, "q": "Lipoprotein nào thường được xem là có vai trò vận chuyển cholesterol từ máu về gan, có tác dụng bảo vệ tương đối với xơ vữa động mạch?", "options": {"A": "LDL (Lipoprotein tỷ trọng thấp)", "B": "Chylomicron", "C": "VLDL (Lipoprotein tỷ trọng rất thấp)", "D": "HDL (High-Density Lipoprotein - Lipoprotein tỷ trọng cao)"}, "answer": "D", "cat": "sinhly"}, {"id": 22, "q": "Một người đang trong tình trạng nhịn đói kéo dài (hơn 24-48 giờ). Nguồn năng lượng chính cho cơ thể lúc này đến từ đâu?", "options": {"A": "Phân giải triglyceride từ mô mỡ thành acid béo và glycerol.", "B": "Phân giải lượng lớn glycogen dự trữ ở gan.", "C": "Tái hấp thu đường một cách tối đa từ ống thận.", "D": "Tăng cường phân giải cấu trúc protein ở não."}, "answer": "A", "cat": "sinhly"}, {"id": 23, "q": "Dịch kính (Vitreous humour) nằm ở đâu trong cấu trúc giải phẫu của mắt?", "options": {"A": "Phía sau võng mạc và trước củng mạc", "B": "Trong tiền phòng", "C": "Giữa giác mạc và mống mắt", "D": "Giữa thủy tinh thể và võng mạc"}, "answer": "D", "cat": "sinhly"}, {"id": 24, "q": "Khi nhiệt độ môi trường thấp hơn nhiệt độ cơ thể, lượng nhiệt mà cơ thể mất đi chủ yếu thông qua con đường nào?", "options": {"A": "Bốc hơi nước qua đường hô hấp.", "B": "Đổ mồ hôi ồ ạt.", "C": "Bài tiết qua nước tiểu và phân.", "D": "Bức xạ nhiệt và truyền nhiệt (chiếm khoảng 70% tổng lượng nhiệt phát tán)."}, "answer": "D", "cat": "sinhly"}, {"id": 25, "q": "Bản chất của quá trình hấp thu thuốc là gì?", "options": {"A": "Vận chuyển phân tử thuốc từ nơi đưa thuốc qua màng tế bào vào máu.", "B": "Quá trình đào thải thuốc ra khỏi cơ thể qua thận.", "C": "Quá trình biến đổi cấu trúc hóa học của thuốc tại gan.", "D": "Quá trình phân bố thuốc đến các mô trong cơ thể."}, "answer": "A", "cat": "duoc"}, {"id": 26, "q": "Một người đang sốt cao 40°C. Sau khi uống thuốc hạ sốt, anh ta bắt đầu vã mồ hôi và da đỏ bừng lên. Hãy phân tích hiện tượng sinh lý này.", "options": {"A": "Nhiệt độ cơ thể tiếp tục tăng lên kích thích tuyến mồ hôi hoạt động quá mức.", "B": "Thuốc hạ sốt gây ra phản ứng dị ứng làm giãn mạch ngoại vi.", "C": "Điểm đặt nhiệt ở vùng dưới đồi đã được hạ xuống mức bình thường, nhưng nhiệt độ cơ thể vẫn đang là 40°C nên cơ thể đang tăng cường thải nhiệt.", "D": "Tác dụng phụ của thuốc làm tê liệt trung tâm điều nhiệt."}, "answer": "C", "cat": "duoc"}, {"id": 27, "q": "Đánh giá vai trò của phổi và thận trong việc điều chỉnh thăng bằng acid-base, nhận định nào sau đây là chính xác nhất?", "options": {"A": "Phổi chỉ điều chỉnh khi nhiễm toan, thận chỉ điều chỉnh khi nhiễm kiềm.", "B": "Cả phổi và thận đều điều chỉnh ngay lập tức và có tác dụng như nhau.", "C": "Phổi điều chỉnh nhanh bằng cách thay đổi CO2, thận điều chỉnh chậm nhưng mạnh hơn bằng cách thay đổi HCO3-.", "D": "Phổi điều chỉnh chậm bằng HCO3-, thận điều chỉnh nhanh bằng CO2."}, "answer": "C", "cat": "sinhly"}, {"id": 28, "q": "Hormone steroid (ví dụ: cortisol, testosterone) gây ra tác dụng của chúng chậm hơn so với hormone peptide (ví dụ: insulin, adrenaline) vì sao?", "options": {"A": "Vì chúng không thể đi qua màng tế bào bằng lớp lipid kép.", "B": "Vì chúng cần tiêu tốn năng lượng ATP rất lớn để gắn vào thụ thể trên màng.", "C": "Vì chúng bị phân hủy rất nhanh trong máu trước khi đến được tế bào đích.", "D": "Vì thụ thể của chúng nằm bên trong tế bào và chúng tác động bằng cách thay đổi sự phiên mã gen (cần thời gian tổng hợp protein)."}, "answer": "D", "cat": "sinhly"}, {"id": 29, "q": "Dược động học và dược lực học có mối liên hệ mật thiết với nhau thông qua yếu tố nào?", "options": {"A": "Thời gian bán thải của thuốc", "B": "Đường đưa thuốc vào cơ thể.", "C": "Nồng độ thuốc", "D": "Dạng bào chế của thuốc"}, "answer": "C", "cat": "duoc"}, {"id": 30, "q": "Bệnh lao là một ví dụ kinh điển của loại phản ứng viêm nào, trong đó các đại thực bào tập hợp lại thành một cấu trúc đặc trưng để cố gắng kiểm soát vi khuẩn?", "options": {"A": "Viêm loét (Ulcerative inflammation)", "B": "Viêm thanh dịch (Serous inflammation)", "C": "Viêm hạt (Granulomatous inflammation)", "D": "Viêm mủ (Purulent inflammation)"}, "answer": "C", "cat": "benhly"}, {"id": 31, "q": "Giá trị pH bình thường của máu động mạch là khoảng bao nhiêu?", "options": {"A": "7.15-7.25", "B": "7.35-7.45", "C": "7.45-7.55", "D": "7.25-7.35"}, "answer": "B", "cat": "sinhly"}, {"id": 32, "q": "Liều thuốc thông thường dùng cho trẻ em được tính theo đơn vị nào?", "options": {"A": "Diện tích bề mặt da", "B": "Mg/kg thể trọng", "C": "Độ tuổi của trẻ", "D": "Chiều cao của trẻ"}, "answer": "B", "cat": "duoc"}, {"id": 33, "q": "C là thuốc ức chế enzym gan, D là thuốc chuyển hóa mạnh qua gan. Khi cho bệnh nhân dùng đồng thời 2 thuốc, điều gì sẽ xảy ra?", "options": {"A": "Tăng thải trừ D", "B": "Mất tác dụng của D", "C": "Tăng tác dụng của D", "D": "Giảm tác dụng của D"}, "answer": "C", "cat": "duoc"}, {"id": 34, "q": "Đặc điểm cơ bản của cơ chế điều hòa ngược âm tính (Negative feedback) trong cơ thể là gì?", "options": {"A": "Tín hiệu kết quả có tác dụng ngược chiều với kích thích ban đầu, giúp đưa các chỉ số nội môi trở về mức bình thường.", "B": "Luôn luôn khuếch đại sự sai lệch của môi trường bên trong so với mức chuẩn.", "C": "Tín hiệu kết quả làm tăng cường kích thích ban đầu, đẩy mạnh quá trình biến đổi.", "D": "Chỉ hoạt động trong các trạng thái sinh lý kết thúc nhanh như đông máu hoặc sổ thai."}, "answer": "A", "cat": "sinhly"}, {"id": 35, "q": "Mối quan hệ giữa tăng trưởng và phát triển ở sinh vật đa bào là gì?", "options": {"A": "Tăng trưởng là sự gia tăng kích thước, còn phát triển là sự biệt hóa chức năng.", "B": "Tăng trưởng chỉ diễn ra ở giai đoạn phôi thai, phát triển diễn ra sau sinh.", "C": "Tăng trưởng là sự thay đổi hình thái, phát triển là sự gia tăng số lượng tế bào.", "D": "Tăng trưởng và phát triển là hai quá trình hoàn toàn độc lập, không liên quan."}, "answer": "A", "cat": "sinhly"}, {"id": 36, "q": "Các nhóm chất nào sau đây có chức năng chính là cung cấp năng lượng cho cơ thể?", "options": {"A": "Acid nucleic, enzyme, hormone", "B": "Vitamin, khoáng chất, nước", "C": "Glucid, Lipid, Protid", "D": "Chất xơ, nguyên tố vi lượng"}, "answer": "C", "cat": "sinhly"}, {"id": 37, "q": "Kênh ion trên màng tế bào hoạt động (đóng/mở) có kiểm soát dựa theo các cơ chế chính nào?", "options": {"A": "Phụ thuộc vào gradient nồng độ của nước.", "B": "Phụ thuộc hoàn toàn vào sự thay đổi nhiệt độ của môi trường.", "C": "Điện thế màng (voltage-gated), chất gắn (ligand-gated) hoặc tác động cơ học (stretch-gated).", "D": "Chỉ phụ thuộc vào nồng độ ATP trong tế bào."}, "answer": "C", "cat": "sinhly"}, {"id": 38, "q": "Khi một người di chuyển từ vùng đồng bằng lên vùng núi cao, cơ thể sẽ tăng sản xuất hồng cầu. Đây là một ví dụ về đặc tính sống nào?", "options": {"A": "Đột biến gen có lợi", "B": "Sự sinh sản và phát triển", "C": "Cơ chế điều hòa ngược dương tính", "D": "Sự thích nghi sinh lý của cá thể"}, "answer": "D", "cat": "sinhly"}, {"id": 39, "q": "Acetylcholin làm chậm nhịp tim, co đồng tử còn adrenalin làm tăng nhịp tim, giãn đồng tử, hai tác dụng này được gọi là:", "options": {"A": "Đối kháng hóa học", "B": "Đối kháng không cạnh tranh / Đối kháng chức năng", "C": "Hiệp đồng cộng gộp", "D": "Đối kháng cạnh tranh"}, "answer": "B", "cat": "sinhly"}, {"id": 40, "q": "Một vận động viên chạy nước rút 100m sử dụng năng lượng chủ yếu từ hệ thống nào?", "options": {"A": "Đường phân ái khí (hiếu khí).", "B": "Phân giải lipid từ mô mỡ dự trữ.", "C": "Hệ thống phosphagen (ATP và Creatine Phosphate có sẵn).", "D": "Phân giải protein cơ bắp thành acid amin."}, "answer": "C", "cat": "sinhly"}, {"id": 41, "q": "Các phân tử cytokine chính có vai trò tiền viêm (pro-inflammatory) là gì?", "options": {"A": "IL-1, IL-6 và TNF-a", "B": "IL-10 và TGF-β", "C": "Interferon alpha (IFN-a) và IL-4", "D": "Bradykinin và Prostaglandin"}, "answer": "A", "cat": "benhly"}, {"id": 42, "q": "Vai trò của các cytokine kháng viêm (ví dụ như IL-10 và TGF-β) trong đáp ứng miễn dịch là gì?", "options": {"A": "Kích hoạt trực tiếp quá trình đông máu tại ổ viêm.", "B": "Ức chế và kìm hãm phản ứng viêm, dọn dẹp tổn thương, ngăn không cho quá trình viêm trở nên quá mức và gây hại cho mô lành.", "C": "Gây sốt cao và giãn mạch toàn thân.", "D": "Kích thích đại thực bào tiêu diệt vi khuẩn mạnh mẽ hơn."}, "answer": "B", "cat": "benhly"}, {"id": 43, "q": "Đánh giá vai trò của các hình thức vận chuyển trong việc hấp thu một viên thuốc Aspirin (acid acetylsalicylic, một acid yếu) tại dạ dày (môi trường pH~2):", "options": {"A": "Aspirin cần chất mang đặc hiệu (vận chuyển tích cực) để đi qua màng dạ dày.", "B": "Aspirin không được hấp thu tại dạ dày mà chỉ hấp thu ở ruột non.", "C": "Aspirin bị ion hóa hoàn toàn nên dễ dàng hấp thu qua màng dạ dày.", "D": "Aspirin tồn tại ở dạng không ion hóa, tan trong lipid, nên dễ khuếch tán qua màng."}, "answer": "D", "cat": "duoc"}, {"id": 44, "q": "Dịch nhãn cầu (Thủy dịch) có vai trò chính là gì trong mắt?", "options": {"A": "Chuyển tín hiệu hình ảnh thành xung thần kinh", "B": "Cung cấp sắc tố cho mống mắt", "C": "Điều tiết ánh sáng đi vào võng mạc", "D": "Duy trì áp suất và nuôi dưỡng nhãn cầu"}, "answer": "D", "cat": "sinhly"}, {"id": 45, "q": "Giai đoạn trơ tuyệt đối (absolute refractory period) là khoảng thời gian mà:", "options": {"A": "Màng tế bào trở nên nhạy cảm bất thường với các kích thích nhẹ.", "B": "Điện thế màng trở nên âm hơn mức điện thế nghỉ ban đầu.", "C": "Không một kích thích nào, dù mạnh đến đâu, có thể tạo ra một điện thế hoạt động thứ hai.", "D": "Cần một kích thích mạnh hơn bình thường để tạo ra điện thế hoạt động thứ hai."}, "answer": "C", "cat": "sinhly"}, {"id": 46, "q": "Hệ thần kinh nào chi phối trực tiếp hoạt động bài tiết của tuyến mồ hôi?", "options": {"A": "Hệ thần kinh đối giao cảm (Phó giao cảm)", "B": "Hệ thần kinh vận động thân thể", "C": "Hệ thần kinh trung ương (Vỏ não)", "D": "Hệ thần kinh giao cảm (các sợi hậu hạch giải phóng Acetylcholine)"}, "answer": "D", "cat": "sinhly"}, {"id": 47, "q": "Hình thức mất nhiệt nào là chủ yếu khi cơ thể tiếp xúc trực tiếp với một vật lạnh hơn?", "options": {"A": "Đối lưu (Convection)", "B": "Dẫn nhiệt (Conduction)", "C": "Bay hơi (Evaporation)", "D": "Bức xạ (Radiation)"}, "answer": "B", "cat": "sinhly"}, {"id": 48, "q": "Một người bị bỏng nặng, da đỏ, sưng và đau rát. Loại thuốc nào sau đây có thể giúp giảm các triệu chứng này bằng cách ức chế sản xuất Prostaglandin?", "options": {"A": "Paracetamol truyền tĩnh mạch.", "B": "Thuốc kháng histamin thụ thể H1.", "C": "Kháng sinh phổ rộng đường uống.", "D": "Thuốc kháng viêm không steroid (NSAID) (ví dụ: Ibuprofen)."}, "answer": "D", "cat": "duoc"}, {"id": 49, "q": "Hiện tượng \"nóng\" và \"đỏ\" tại ổ viêm được giải thích chủ yếu bởi cơ chế nào?", "options": {"A": "Sự phá hủy các tế bào hồng cầu thoát ra mô kẽ.", "B": "Sự tích tụ của các tế bào mủ (bạch cầu hạt chết) tại vị trí tổn thương.", "C": "Sự giãn các tiểu động mạch và tăng lưu lượng máu đến vùng viêm.", "D": "Sự giải phóng các chất gây sốt nội sinh làm tăng nhiệt độ toàn thân."}, "answer": "C", "cat": "benhly"}, {"id": 50, "q": "Khí máu động mạch của một bệnh nhân tiểu đường cho thấy: pH 7.25, pCO2 28 mmHg (thấp), HCO3- 12 mEq/L (thấp). Đây là tình trạng gì?", "options": {"A": "Nhiễm kiềm chuyển hóa", "B": "Nhiễm toan hô hấp chưa bù trừ", "C": "Nhiễm kiềm hô hấp.", "D": "Nhiễm toan chuyển hóa có bù trừ của hệ hô hấp"}, "answer": "D", "cat": "sinhly"}, {"id": 51, "q": "Dược lực học tập trung nghiên cứu về khía cạnh nào của thuốc?", "options": {"A": "Sự hấp thu của thuốc qua màng ruột.", "B": "Tác dụng của thuốc trên các cơ quan đích và cơ chế tác dụng.", "C": "Sự đào thải của thuốc qua thận.", "D": "Sự phân bố thuốc vào các mô mỡ."}, "answer": "B", "cat": "duoc"}, {"id": 52, "q": "Một bệnh nhân mắc bệnh đa u tủy (multiple myeloma) có nồng độ protein toàn phần trong máu rất cao. Điều này chủ yếu là do sự gia tăng bất thường của loại protein nào?", "options": {"A": "Albumin", "B": "Globulin miễn dịch (gamma-globulin)", "C": "Hemoglobin", "D": "Fibrinogen"}, "answer": "B", "cat": "benhly"}, {"id": 53, "q": "Để hạn chế cơn đói cồn cào giữa các bữa ăn, loại thực phẩm nào sau đây có hiệu quả kéo dài cảm giác no nhất?", "options": {"A": "Thực phẩm chứa nhiều đường đơn (kẹo, nước ngọt)", "B": "Đồ ăn nhanh chiên rán nhiều dầu mỡ", "C": "Thực phẩm giàu chất xơ, protein và chất béo lành mạnh", "D": "Thực phẩm chứa nhiều tinh bột tinh chế (bánh mì trắng)"}, "answer": "C", "cat": "sinhly"}, {"id": 54, "q": "Đặc điểm của cơ chế điều hòa ngược dương tính (Positive feedback) trong cơ thể là gì?", "options": {"A": "Có tác dụng ngược chiều với kích thích ban đầu.", "B": "Đưa các chỉ số nội môi bị biến động trở về mức bình thường.", "C": "Giúp duy trì ổn định các hằng số nội môi lâu dài.", "D": "Tín hiệu kết quả làm tăng cường kích thích ban đầu, thường gặp trong trạng thái kết thúc nhanh (sổ thai, đông máu) hoặc vòng xoắn bệnh lý."}, "answer": "D", "cat": "sinhly"}, {"id": 55, "q": "Hệ thống Renin-Angiotensin-Aldosterone (RAAS) thường được hoạt hóa mạnh mẽ để đáp ứng với tình trạng sinh lý bệnh nào?", "options": {"A": "Nhiễm kiềm hô hấp cấp tính.", "B": "Tăng nồng độ Canxi trong máu.", "C": "Giảm tưới máu thận (giảm huyết áp) và giảm nồng độ Na+ máu.", "D": "Tăng huyết áp và tăng thể tích tuần hoàn."}, "answer": "C", "cat": "sinhly"}, {"id": 56, "q": "Giai đoạn nào của quá trình hô hấp tế bào tạo ra nhiều ATP nhất?", "options": {"A": "Đường phân (Glycolysis)", "B": "Chuỗi chuyền electron và phosphoryl hóa oxy hóa", "C": "Giai đoạn tạo Acetyl-CoA", "D": "Chu trình Krebs (Acid citric)"}, "answer": "B", "cat": "sinhly"}, {"id": 57, "q": "Hai mục đích chính của phản ứng viêm trong cơ thể là gì?", "options": {"A": "Gây sốt toàn thân và sản xuất kháng thể đặc hiệu.", "B": "Làm đông máu tại chỗ và giảm lưu lượng máu đến vùng bị thương.", "C": "Tiêu diệt tác nhân gây bệnh và dọn dẹp mô tổn thương để bắt đầu sửa chữa", "D": "Kích thích tăng sinh mô mỡ và ức chế đại thực bào tại chỗ."}, "answer": "C", "cat": "benhly"}, {"id": 58, "q": "Hormone tác động lên tế bào đích bằng cách nào?", "options": {"A": "Phân giải màng tế bào đích bằng enzyme đặc hiệu.", "B": "Khuếch tán trực tiếp vào nhân tế bào và thay đổi cấu trúc DNA", "C": "Gây ra một điện thế hoạt động lan truyền trên toàn bộ màng tế bào đích.", "D": "Gắn vào các thụ thể đặc hiệu nằm trên màng hoặc ở bên trong tế bào."}, "answer": "D", "cat": "sinhly"}, {"id": 59, "q": "Loại phản ứng chuyển hóa thuốc giai đoạn II thường gặp là gì?", "options": {"A": "Oxy hóa", "B": "Khử", "C": "Thủy phân", "D": "Liên hợp với acid glucuronic"}, "answer": "D", "cat": "duoc"}, {"id": 60, "q": "Một bệnh nhân bị ngộ độc một loại thuốc ức chế enzyme Acetylcholinesterase. Triệu chứng nào sau đây có khả năng xảy ra nhất tại các synap thần kinh-cơ?", "options": {"A": "Mất hoàn toàn phản xạ gân xương.", "B": "Co cứng cơ liên tục", "C": "Liệt cơ mềm ngay lập tức", "D": "Tăng phân hủy chất dẫn truyền thần kinh."}, "answer": "B", "cat": "duoc"}, {"id": 61, "q": "A là thuốc cảm ứng enzym gan, B là thuốc chuyển hóa mạnh qua gan. Khi cho bệnh nhân dùng đồng thời 2 thuốc, điều gì sẽ xảy ra?", "options": {"A": "Mất tác dụng của B", "B": "Giảm tác dụng của A", "C": "Tăng tác dụng của B", "D": "Tăng độc tính của B"}, "answer": "A", "cat": "duoc"}, {"id": 62, "q": "Một bệnh nhân bị tiêu chảy nặng, mất nước và có nhịp thở nhanh, sâu (kiểu Kussmaul). Nhịp thở này có khả năng là biểu hiện bù trừ cho rối loạn nào?", "options": {"A": "Nhiễm toan hô hấp", "B": "Nhiễm kiềm hô hấp", "C": "Nhiễm toan chuyển hóa", "D": "Nhiễm kiềm chuyển hóa"}, "answer": "C", "cat": "sinhly"}, {"id": 63, "q": "Chất trung gian hóa học nào được giải phóng từ tế bào mast và gây giãn mạch, tăng tính thấm thành mạch ngay lập tức trong giai đoạn đầu của viêm?", "options": {"A": "Bradykinin", "B": "Serotonin", "C": "Histamine", "D": "Leukotriene"}, "answer": "C", "cat": "benhly"}, {"id": 64, "q": "Hình thức \"xuất bào\" (exocytosis) phục vụ mục đích chính gì cho tế bào?", "options": {"A": "Bài tiết các chất hoặc sản phẩm tổng hợp ra khỏi tế bào.", "B": "Thực bào để tiêu diệt vi khuẩn và các mảnh vỡ mô", "C": "Vận chuyển nước và ion qua màng tế bào.", "D": "Mang các chất dinh dưỡng kích thước lớn vào trong tế bào."}, "answer": "A", "cat": "sinhly"}, {"id": 65, "q": "Chức năng chính của dịch rỉ viêm là gì?", "options": {"A": "Mang kháng thể, yếu tố đông máu đến ổ viêm và làm loãng độc tố", "B": "Ngăn cản sự tăng sinh của các mô sợi", "C": "Kích thích vi khuẩn sinh sản để tạo miễn dịch tự nhiên", "D": "Ức chế hoạt động của đại thực bào tại ổ viêm"}, "answer": "A", "cat": "benhly"}, {"id": 66, "q": "Giai đoạn điện thế màng trở nên dương hơn (từ -70mV tiến về 0 và cao hơn) được gọi là gì?", "options": {"A": "Tái phân cực", "B": "Phân cực nghỉ", "C": "Khử cực", "D": "Quá phân cực"}, "answer": "C", "cat": "sinhly"}, {"id": 67, "q": "Một người áp dụng chế độ ăn rất ít carbohydrate (ketogenic diet). Sau vài ngày, não của người này sẽ bắt đầu sử dụng nguồn năng lượng thay thế nào?", "options": {"A": "Lactic acid sinh ra từ cơ.", "B": "Acid béo tự do chuyển trực tiếp vào não.", "C": "Glycogen dự trữ ở cơ vân.", "D": "Thể ceton (Ketone bodies)."}, "answer": "D", "cat": "sinhly"}, {"id": 68, "q": "Gió làm tăng tốc độ mất nhiệt của cơ thể chủ yếu thông qua cơ chế nào?", "options": {"A": "Tăng cường bức xạ nhiệt", "B": "Tăng cường đối lưu và bay hơi", "C": "Kích thích co mạch ngoại vi", "D": "Giảm bài tiết mồ hôi của da"}, "answer": "B", "cat": "sinhly"}, {"id": 69, "q": "Chất nào sau đây có thể dễ dàng đi qua lớp kép phospholipid của màng tế bào bằng khuếch tán đơn thuần?", "options": {"A": "Acid amin", "B": "Ion Natri (Na+)", "C": "Glucose", "D": "Phân tử oxy (O2)"}, "answer": "D", "cat": "sinhly"}, {"id": 70, "q": "Hệ đệm nào đóng vai trò quan trọng nhất và phản ứng nhanh nhất trong dịch ngoại bào (huyết tương) để điều chỉnh thăng bằng pH?", "options": {"A": "Hệ đệm Bicarbonat/Acid carbonic (HCO3-/H2CO3)", "B": "Hệ đệm Protein", "C": "Hệ đệm Hemoglobin", "D": "Hệ đệm Phosphate"}, "answer": "A", "cat": "sinhly"}, {"id": 71, "q": "Hai chất chủ vận khác nhau tương tác trên hai loại thụ thể khác nhau gây ra tác dụng sinh lý đối lập nhau trên cùng một cơ quan. Hiện tượng này trong dược lý học được gọi là gì?", "options": {"A": "Đối kháng cạnh tranh", "B": "Đối kháng chức năng (hay đối kháng sinh lý)", "C": "Đối kháng hóa học", "D": "Đối kháng không cạnh tranh"}, "answer": "B", "cat": "duoc"}, {"id": 72, "q": "Hai nguyên nhân (tình huống) lớn nhất có thể khởi phát một phản ứng viêm cấp tính trong cơ thể là gì?", "options": {"A": "Rối loạn nhịp tim và suy tim cơ năng.", "B": "Tăng huyết áp và đái tháo đường.", "C": "Nhiễm trùng (vi khuẩn, virus...) và hoại tử mô (tổn thương vô khuẩn do thiếu máu, bỏng...).", "D": "Dị ứng thực phẩm và suy giảm miễn dịch."}, "answer": "C", "cat": "benhly"}, {"id": 73, "q": "Đặc tính nào sau đây mô tả khả năng cơ thể sống duy trì một môi trường bên trong ổn định bất chấp sự thay đổi của môi trường bên ngoài?", "options": {"A": "Cân bằng nội môi (Homeostasis)", "B": "Cảm ứng và vận động", "C": "Chuyển hóa năng lượng", "D": "Sinh trưởng và phát triển"}, "answer": "A", "cat": "sinhly"}, {"id": 74, "q": "Hiện tượng \"tất cả hoặc không\" của điện thế hoạt động có nghĩa là gì?", "options": {"A": "Tế bào thần kinh phải giải phóng tất cả chất dẫn truyền hoặc không giải phóng gì.", "B": "Màng tế bào cho phép toàn bộ các ion đi qua cùng một lúc hoặc không cho ion nào qua.", "C": "Cường độ kích thích càng mạnh thì biên độ điện thế hoạt động càng cao.", "D": "Nếu kích thích đạt ngưỡng, một điện thế hoạt động đầy đủ sẽ được tạo ra; nếu không, sẽ không có gì xảy ra."}, "answer": "D", "cat": "sinhly"}, {"id": 75, "q": "Một con virus có thể tự sao chép khi ở trong tế bào chủ nhưng không thể làm vậy khi ở ngoài môi trường. Dựa vào đây, tại sao virus được coi là dạng sống không điển hình?", "options": {"A": "Vì virus luôn gây bệnh cho mọi vật chủ mà nó tiếp xúc.", "B": "Vì virus không có vật chất di truyền DNA hoặc RNA.", "C": "Vì virus có kích thước quá nhỏ bé.", "D": "Vì virus thiếu cấu trúc tế bào và bộ máy chuyển hóa riêng."}, "answer": "D", "cat": "benhly"}, {"id": 76, "q": "Một bệnh nhân ngộ độc Aspirin (acid acetylsalicylic) liều cao. Rối loạn acid-base hỗn hợp nào thường gặp nhất ở người lớn trong trường hợp này?", "options": {"A": "Nhiễm toan hô hấp cấp tính.", "B": "Nhiễm toan hô hấp và nhiễm kiềm chuyển hóa.", "C": "Nhiễm kiềm hô hấp và nhiễm toan chuyển hóa", "D": "Nhiễm toan chuyển hóa kết hợp với nhiễm kiềm chuyển hóa."}, "answer": "C", "cat": "duoc"}, {"id": 77, "q": "Bệnh nguyên do các yếu tố bên ngoài bao gồm những nhóm nguyên nhân nào sau đây?", "options": {"A": "Cơ học, vật lý, hóa học, sinh học (vi khuẩn, virus, ký sinh trùng) và xã hội.", "B": "Đột biến gen, thiểu năng tuần hoàn não.", "C": "Di truyền, tuổi tác, giới tính và thể trạng.", "D": "Rối loạn chuyển hóa, suy giảm miễn dịch bẩm sinh."}, "answer": "A", "cat": "benhly"}, {"id": 78, "q": "Việc hấp thu một phân tử thuốc từ đường uống vào máu qua niêm mạc ống tiêu hóa phụ thuộc nhiều nhất vào đặc tính nào của thuốc đó?", "options": {"A": "Kích thước phân tử lớn và tính tan trong nước cao.", "B": "Màu sắc và mùi vị của thuốc", "C": "Dạng bào chế viên nang cứng hay viên nén.", "D": "Tính tan trong lipid cao và kích thước phân tử nhỏ."}, "answer": "D", "cat": "duoc"}, {"id": 79, "q": "Các chất gây sốt được gọi chung là gì?", "options": {"A": "Cytokine", "B": "Kháng nguyên", "C": "Pyrogen", "D": "Kháng thể"}, "answer": "C", "cat": "benhly"}, {"id": 80, "q": "Ion nào là cation chính của dịch ngoại bào, đóng vai trò quyết định phần lớn áp suất thẩm thấu của khoang dịch này?", "options": {"A": "Canxi (Ca2+)", "B": "Natri (Na+)", "C": "Kali (K+)", "D": "Magie (Mg2+)"}, "answer": "B", "cat": "sinhly"}, {"id": 81, "q": "Bệnh nhân bị ngộ độc phenobarbital (acid yếu), nên làm gì để tăng thải trừ thuốc?", "options": {"A": "Rửa dạ dày bằng nước muối sinh lý", "B": "Kiềm hóa nước tiểu", "C": "Toan hóa nước tiểu", "D": "Cho uống than hoạt tính liều thấp"}, "answer": "B", "cat": "duoc"}, {"id": 82, "q": "Khi chọc dò dịch não tủy của một bệnh nhân bị viêm màng não do vi khuẩn, kết quả nào sau đây được mong đợi nhất?", "options": {"A": "Dịch đục, áp lực tăng, protein tăng và glucose giảm", "B": "Dịch trong suốt, áp lực giảm, có nhiều hồng cầu", "C": "Dịch trong suốt, áp lực bình thường, protein bình thường, glucose bình thường", "D": "Dịch đục, áp lực tăng, protein giảm và glucose tăng"}, "answer": "A", "cat": "benhly"}, {"id": 83, "q": "Hormone Adrenaline (Epinephrine) gắn vào thụ thể beta-adrenergic trên tế bào cơ tim làm tăng nhịp tim và sức co bóp tim. Cơ chế phân tử nào sau đây có khả năng diễn ra nhất?", "options": {"A": "Ức chế mạnh mẽ hoạt động của bơm Na+-K+ ATPase.", "B": "Hoạt hóa hệ thống truyền tin thứ hai (adenylyl cyclase -> cAMP), làm tăng dòng Ca2+ vào tế bào.", "C": "Gắn vào thụ thể nội bào và ức chế biểu hiện gen tổng hợp sợi cơ", "D": "Mở trực tiếp các kênh K+ làm quá phân cực màng tế bào cơ tim."}, "answer": "B", "cat": "sinhly"}, {"id": 84, "q": "Bệnh nguyên học (Etiology) là môn học chuyên nghiên cứu về vấn đề gì?", "options": {"A": "Các triệu chứng và dấu hiệu lâm sàng của bệnh.", "B": "Các phương pháp điều trị và phòng ngừa bệnh tật.", "C": "Cơ chế tác dụng của các loại thuốc trên cơ thể người.", "D": "Nguyên nhân gây ra bệnh và điều kiện phát sinh ra bệnh đó."}, "answer": "D", "cat": "benhly"}, {"id": 85, "q": "Yếu tố nào trong huyết tương tham gia trực tiếp vào giai đoạn cuối của quá trình đông máu để tạo thành mạng lưới giữ các tế bào máu lại (cục máu đông)?", "options": {"A": "Globulin", "B": "Plasminogen", "C": "Albumin", "D": "Fibrinogen (chuyển thành Fibrin)"}, "answer": "D", "cat": "sinhly"}, {"id": 86, "q": "Khi cơ thể quá nóng, đáp ứng sinh lý nào sau đây sẽ xảy ra để làm mát?", "options": {"A": "Tăng chuyển hóa cơ sở và tăng nhịp tim", "B": "Co mạch máu ngoại vi và run cơ", "C": "Giảm tiết mồ hôi và giãn phế quản", "D": "Giãn mạch máu ngoại vi và đổ mồ hôi"}, "answer": "D", "cat": "sinhly"}, {"id": 87, "q": "Một loại độc tố làm mở vĩnh viễn các kênh Na+ trên màng tế bào thần kinh. Hậu quả tức thì sẽ là gì?", "options": {"A": "Tế bào sẽ ngay lập tức co rút lại và đẩy nước ra ngoài.", "B": "Tế bào sẽ bị quá phân cực và không thể nhận thêm kích thích.", "C": "Tế bào sẽ tăng cường quá trình bơm Na+ ra ngoài bù trừ.", "D": "Tế bào sẽ bị khử cực liên tục và không thể tái phân cực"}, "answer": "D", "cat": "benhly"}, {"id": 88, "q": "Một người bị mất nước nặng do tiêu chảy. Giá trị Hematocrit (Hct) của người này có khả năng thay đổi như thế nào?", "options": {"A": "Tăng vì thể tích huyết tương giảm.", "B": "Giảm vì thể tích hồng cầu bị phá hủy.", "C": "Không thay đổi do cơ chế bù trừ ngay lập tức của lách.", "D": "Giảm vì số lượng bạch cầu tăng lên để chống nhiễm trùng."}, "answer": "A", "cat": "sinhly"}, {"id": 89, "q": "Dạng dự trữ glucose chính ở gan và cơ của động vật là gì?", "options": {"A": "Glycogen", "B": "Cellulose", "C": "Glucagon", "D": "Tinh bột"}, "answer": "A", "cat": "sinhly"}, {"id": 90, "q": "Hai người cùng tiếp xúc với virus cúm, nhưng chỉ một người phát bệnh. Yếu tố nào sau đây có khả năng giải thích hợp lý nhất cho sự khác biệt này?", "options": {"A": "Do virus phân biệt giới tính và độ tuổi của vật chủ.", "B": "Sự khác biệt về điều kiện gây bệnh, như tình trạng hệ miễn dịch của mỗi người.", "C": "Vì nguyên nhân gây bệnh ban đầu (mầm bệnh) ở hai người là hoàn toàn khác nhau.", "D": "Do người phát bệnh không có cấu trúc tế bào thụ cảm với virus."}, "answer": "B", "cat": "benhly"}, {"id": 91, "q": "Một vận động viên marathon đang thi đấu trong điều kiện thời tiết nóng và ẩm. Cơ chế thải nhiệt nào của anh ta bị ảnh hưởng (giảm hiệu quả) nhiều nhất?", "options": {"A": "Dẫn nhiệt", "B": "Bay hơi mồ hôi", "C": "Đối lưu", "D": "Bức xạ nhiệt"}, "answer": "B", "cat": "sinhly"}, {"id": 92, "q": "Hàng rào máu não (BBB) và hàng rào máu dịch não tủy có vai trò gì đối với thành phần của dịch não tủy?", "options": {"A": "Cung cấp kháng thể và bạch cầu trực tiếp cho hệ thần kinh trung ương.", "B": "Kiểm soát chặt chẽ và có chọn lọc các chất đi từ máu vào dịch não tủy.", "C": "Cho phép tất cả các chất trong máu tự do đi vào dịch não tủy.", "D": "Mở rộng kích thước khe hở để protein huyết tương dễ dàng khuếch tán."}, "answer": "B", "cat": "sinhly"}, {"id": 93, "q": "Hormone nào có tác dụng làm giảm nồng độ glucose trong máu bằng cách thúc đẩy tế bào hấp thu glucose?", "options": {"A": "Glucagon", "B": "Cortisol", "C": "Insulin", "D": "Adrenaline"}, "answer": "C", "cat": "sinhly"}, {"id": 94, "q": "Cơ quan nào có khả năng bù trừ cho các rối loạn acid-base mạn tính một cách hiệu quả nhất?", "options": {"A": "Tim", "B": "Gan", "C": "Phổi", "D": "Thận"}, "answer": "D", "cat": "sinhly"}, {"id": 95, "q": "Tình trạng hạ glucose máu (hạ đường huyết) thường gây rối loạn chức năng tế bào thần kinh não bộ nhanh chóng chủ yếu vì lý do gì?", "options": {"A": "Màng tế bào não không cho phép glucose đi qua khi thiếu insulin.", "B": "Hạ đường huyết làm co thắt mạch máu não gây thiếu máu não cục bộ.", "C": "Tế bào não không có khả năng dự trữ glucose (dự trữ glycogen rất ít) và nhu cầu năng lượng phụ thuộc gần như hoàn toàn vào lượng glucose do máu động mạch mang đến liên tục.", "D": "Não tiêu thụ lượng oxy gấp đôi so với các cơ quan khác."}, "answer": "C", "cat": "sinhly"}, {"id": 96, "q": "Khả năng của sinh vật tạo ra thế hệ mới được gọi là gì?", "options": {"A": "Thích nghi", "B": "Chuyển hóa năng lượng", "C": "Cảm ứng", "D": "Sinh sản"}, "answer": "D", "cat": "sinhly"}, {"id": 97, "q": "Các protein phân tử lượng lớn có chứa một vùng nhận biết một cách đặc hiệu chỉ một chất gắn (ligand) được gọi chung là gì?", "options": {"A": "Kháng thể", "B": "Thụ thể (Receptor)", "C": "Enzyme", "D": "Kênh ion"}, "answer": "B", "cat": "sinhly"}, {"id": 98, "q": "Hai hệ thống cơ quan nào chịu trách nhiệm chính trong việc phối hợp điều khiển và điều hòa hằng tính nội môi của cơ thể?", "options": {"A": "Hệ tuần hoàn và Hệ hô hấp", "B": "Hệ tiêu hóa và Hệ bài tiết", "C": "Hệ thần kinh và Hệ nội tiết", "D": "Hệ cơ xương và Hệ da"}, "answer": "C", "cat": "sinhly"}, {"id": 99, "q": "Chức năng chính của huyết sắc tố (hemoglobin) trong hồng cầu là gì?", "options": {"A": "Vận chuyển hormone đến cơ quan đích", "B": "Bảo vệ cơ thể chống lại tác nhân gây bệnh", "C": "Tham gia vào quá trình đông máu", "D": "Vận chuyển oxy từ phổi đến các mô"}, "answer": "D", "cat": "sinhly"}, {"id": 100, "q": "Chất dẫn truyền thần kinh (neurotransmitter) được giải phóng từ đầu tận cùng của axon khi có sự kiện nào xảy ra?", "options": {"A": "Sự trào ra của ion K+ khỏi tế bào", "B": "Sự đóng lại của các kênh Na+ cổng điện thế", "C": "Sự tràn vào của ion Ca2+ qua các kênh calci cổng điện thế", "D": "Hoạt động mạnh mẽ của bơm Na+-K+ ATPase"}, "answer": "C", "cat": "sinhly"}, {"id": 101, "q": "Một người nghiện thuốc lá có nguy cơ cao bị ung thư phổi. Trong trường hợp này, hút thuốc lá đóng vai trò gì?", "options": {"A": "Là yếu tố di truyền.", "B": "Là nguyên nhân gây bệnh chính.", "C": "Là điều kiện thuận lợi.", "D": "Là cơ chế bệnh sinh."}, "answer": "B", "cat": "benhly"}, {"id": 102, "q": "Một chất độc có tác dụng ngăn chặn các kênh K+ cổng điện thế mở ra. Điều này sẽ ảnh hưởng đến điện thế hoạt động như thế nào?", "options": {"A": "Ngăn cản hoàn toàn giai đoạn khử cực", "B": "Làm giảm biên độ của điện thế hoạt động một nửa", "C": "Tạo ra điện thế nghỉ âm hơn bình thường.", "D": "Kéo dài đáng kể pha tái phân cực"}, "answer": "D", "cat": "sinhly"}, {"id": 103, "q": "Hình thức vận chuyển vật chất nào sau đây qua màng tế bào không cần tiêu tốn năng lượng ATP?", "options": {"A": "Khuếch tán đơn thuần", "B": "Ẩm bào và thực bào", "C": "Vận chuyển tích cực nguyên phát (Bơm Na+-K+)", "D": "Vận chuyển tích cực thứ phát (Đồng vận chuyển)"}, "answer": "A", "cat": "sinhly"}, {"id": 104, "q": "\"Khoảng trống anion\" (Anion Gap) được sử dụng để giúp xác định nguyên nhân của loại rối loạn nào?", "options": {"A": "Nhiễm toan chuyển hóa", "B": "Nhiễm toan hô hấp", "C": "Nhiễm kiềm chuyển hóa", "D": "Nhiễm kiềm hô hấp"}, "answer": "A", "cat": "sinhly"}, {"id": 105, "q": "Đơn vị cơ bản về cấu trúc và chức năng của mọi cơ thể sống là gì?", "options": {"A": "Cơ quan", "B": "Mô", "C": "Phân tử DNA", "D": "Tế bào"}, "answer": "D", "cat": "sinhly"}, {"id": 106, "q": "Theo định luật Starling, cơ chế nào sau đây có thể là nguyên nhân gây ra tình trạng phù?", "options": {"A": "Tăng tính thấm thành mạch", "B": "Tăng áp lực keo huyết tương", "C": "Giãn mạch bạch huyết", "D": "Giảm áp lực thủy tĩnh trong lòng mạch"}, "answer": "A", "cat": "sinhly"}, {"id": 107, "q": "Dược động học là môn học mô tả tính chất nào sau đây của thuốc?", "options": {"A": "Mối liên hệ giữa liều dùng với nồng độ thuốc trong cơ thể qua các quá trình hấp thu, phân bố, chuyển hóa, thải trừ.", "B": "Cơ chế tác dụng của thuốc ở mức độ phân tử.", "C": "Tác dụng của thuốc trên các cơ quan đích.", "D": "Tương tác giữa các thuốc với nhau tại thụ thể"}, "answer": "A", "cat": "duoc"}, {"id": 108, "q": "Điện thế nghỉ của màng tế bào có giá trị âm ở bên trong so với bên ngoài chủ yếu là do đâu?", "options": {"A": "Tích lũy các ion Cl- ở bên ngoài tế bào", "B": "Sự rò rỉ của ion K+ ra ngoài qua các kênh K+ và hoạt động của bơm Na+-K+", "C": "Sự đóng lại của các kênh K+", "D": "Sự rò rỉ của ion Na+ vào trong tế bào"}, "answer": "B", "cat": "sinhly"}, {"id": 109, "q": "Cơ quan nào có vai trò điều hòa nồng độ CO2 trong máu?", "options": {"A": "Phổi", "B": "Thận", "C": "Gan", "D": "Tim"}, "answer": "A", "cat": "sinhly"}, {"id": 110, "q": "Một bệnh nhân bị cúm nặng, sau đó đột ngột suy hô hấp cấp tiến triển (ARDS) và suy đa tạng. Các bác sĩ nghi ngờ bệnh nhân bị \"cơn bão cytokine\". Điều này có nghĩa là gì trong cơ chế bệnh sinh?", "options": {"A": "Phản ứng viêm của chính cơ thể bệnh nhân, thay vì bảo vệ, lại trở nên quá mức và gây tổn thương cho chính các mô lành (đặc biệt là phổi).", "B": "Các cytokine kết tủa lại trong lòng mạch tạo thành các huyết khối lớn.", "C": "Sự suy giảm miễn dịch nghiêm trọng khiến virus sinh sôi tự do mà không bị cản trở.", "D": "Sự tắc nghẽn hô hấp do đờm dãi tích tụ quá nhiều không thể đào thải."}, "answer": "A", "cat": "benhly"}, {"id": 111, "q": "Ion nào là cation chính của dịch nội bào?", "options": {"A": "Natri (Na+)", "B": "Magie (Mg2+)", "C": "Kali (K+)", "D": "Canxi (Ca2+)"}, "answer": "C", "cat": "sinhly"}, {"id": 112, "q": "Bốn dấu hiệu kinh điển của viêm (sưng, nóng, đỏ, đau) được mô tả lần đầu bởi ai?", "options": {"A": "Celsus", "B": "Hippocrates", "C": "Galen", "D": "Pasteur"}, "answer": "A", "cat": "benhly"}, {"id": 113, "q": "Dịch não tủy (CSF) được sản xuất chủ yếu ở đâu?", "options": {"A": "Khoang dưới nhện", "B": "Màng nhện", "C": "Đám rối màng mạch", "D": "Tủy sống"}, "answer": "C", "cat": "sinhly"}, {"id": 114, "q": "Lớp mỡ dưới da giúp giữ nhiệt cho cơ thể chủ yếu bằng cách nào?", "options": {"A": "Đóng vai trò như một lớp cách nhiệt, giảm dẫn nhiệt", "B": "Tăng cường quá trình chuyển hóa sinh nhiệt liên tục", "C": "Hấp thu nhiệt từ môi trường bên ngoài truyền vào cơ thể", "D": "Co thắt mạnh mẽ tạo ra năng lượng nhiệt"}, "answer": "A", "cat": "sinhly"}, {"id": 115, "q": "Điện thế sau synap ức chế (IPSP) làm cho màng sau synap khó đạt ngưỡng để tạo điện thế hoạt động hơn. Cơ chế gây ra IPSP thường là gì?", "options": {"A": "Sự mở của các kênh Cl- hoặc kênh K+", "B": "Sự mở của các kênh Na+ hoặc kênh Ca2+", "C": "Tăng hoạt động của bơm Na+-K+", "D": "Sự đóng của các kênh Cl-"}, "answer": "A", "cat": "sinhly"}, {"id": 116, "q": "Cơ chế bù trừ của thận đối với tình trạng nhiễm toan hô hấp mạn tính là gì?", "options": {"A": "Giảm lọc cầu thận để giữ lại các acid cố định", "B": "Tăng thông khí để thải CO2", "C": "Tăng bài tiết HCO3- và giảm tái hấp thu H+", "D": "Tăng bài tiết H+ và tăng tái hấp thu/tái tạo HCO3-"}, "answer": "D", "cat": "sinhly"}, {"id": 117, "q": "Hiện tượng thẩm thấu (osmosis) khác biệt chủ yếu với khuếch tán đơn thuần ở điểm nào?", "options": {"A": "Thẩm thấu bắt buộc phải tiêu tốn năng lượng ATP.", "B": "Thẩm thấu là sự di chuyển của dung môi (nước) qua màng bán thấm từ nơi có nồng độ chất tan thấp đến nơi có nồng độ chất tan cao.", "C": "Thẩm thấu chỉ xảy ra đối với các phân tử có kích thước rất lớn.", "D": "Thẩm thấu cần sự trợ giúp của protein mang trên màng."}, "answer": "B", "cat": "sinhly"}, {"id": 118, "q": "Cơn đói cồn cào thường xuất hiện khi nồng độ glucose trong máu giảm. Hormone nào đóng vai trò chính trong việc huy động năng lượng dự trữ để chống lại tình trạng này?", "options": {"A": "Glucagon", "B": "Oxytocin", "C": "Insulin", "D": "Thyroxine"}, "answer": "A", "cat": "sinhly"}, {"id": 119, "q": "Chu trình Krebs (chu trình acid citric) diễn ra ở đâu trong tế bào?", "options": {"A": "Màng trong ty thể", "B": "Bộ máy Golgi", "C": "Tế bào chất (Cytoplasm)", "D": "Chất nền của ty thể (Mitochondrial matrix)"}, "answer": "D", "cat": "sinhly"}, {"id": 120, "q": "Dịch thoát ra khỏi lòng mạch vào mô kẽ trong quá trình viêm, giàu protein và tế bào, được gọi là gì?", "options": {"A": "Dịch rỉ viêm (Exudate)", "B": "Dịch thấm (Transudate)", "C": "Huyết tương", "D": "Dịch bạch huyết"}, "answer": "A", "cat": "benhly"}]};
+</script>
+<script>
+(function(){
+  const CATS = QUIZ_DATA.categories;
+  const ALL_Q = QUIZ_DATA.questions;
+  const LS_KEY = 'sldlbl_quiz_stats_v2';
+
+  let state = {
+    pool: [], idx: 0, score: 0, streak: 0, bestStreakRun: 0,
+    answered: false, wrongList: [], mode: 'practice', timer: null, timeLeft: 0
+  };
+
+  // ---------- Sound ----------
+  let actx;
+  function ctx(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+  function beep(freq, dur, type='sine', vol=0.16, delay=0){
+    try{
+      const a = ctx();
+      const o = a.createOscillator(); const g = a.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = vol;
+      o.connect(g); g.connect(a.destination);
+      const t0 = a.currentTime + delay;
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+      o.start(t0); o.stop(t0+dur+0.02);
+    }catch(e){}
+  }
+  function sndCorrect(){ beep(660,0.1,'sine',0.14,0); beep(880,0.15,'sine',0.14,0.1); }
+  function sndWrong(){ beep(180,0.22,'sawtooth',0.1,0); }
+  function sndClick(){ beep(440,0.05,'square',0.05,0); }
+  function sndFinish(){ beep(523,0.12,'sine',0.14,0); beep(659,0.12,'sine',0.14,0.12); beep(784,0.2,'sine',0.14,0.24); }
+
+  // ---------- Confetti (paper-scrap style, restrained) ----------
+  const canvas = document.getElementById('confetti-canvas');
+  const cctx = canvas.getContext('2d');
+  function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  addEventListener('resize', resizeCanvas); resizeCanvas();
+  let particles = [], confettiRunning = false;
+  const PALETTE = ['#0E7C86','#7C4FC4','#B4425B','#C4870F','#2F6FB0'];
+  function fireConfetti(n=90){
+    for(let i=0;i<n;i++){
+      particles.push({
+        x: canvas.width/2, y: canvas.height/3,
+        vx:(Math.random()-0.5)*12, vy:(Math.random()-1.5)*12,
+        size:4+Math.random()*5, color: PALETTE[Math.floor(Math.random()*PALETTE.length)],
+        rot: Math.random()*360, vr:(Math.random()-0.5)*10, life:90+Math.random()*40
+      });
+    }
+    if(!confettiRunning){ confettiRunning = true; requestAnimationFrame(animateConfetti); }
+  }
+  function animateConfetti(){
+    cctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+      cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+      cctx.fillStyle = p.color; cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      cctx.restore();
+    });
+    particles = particles.filter(p=>p.life>0 && p.y<canvas.height+50);
+    if(particles.length>0){ requestAnimationFrame(animateConfetti); }
+    else { confettiRunning = false; cctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+
+  // ---------- Stats persistence ----------
+  function loadStats(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {best:0,bestStreak:0,attempts:0}; }catch(e){ return {best:0,bestStreak:0,attempts:0}; } }
+  function saveStats(s){ try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){} }
+  function renderHomeStats(){
+    const s = loadStats();
+    document.getElementById('bestScore').textContent = s.best || '--';
+    document.getElementById('bestStreak').textContent = s.bestStreak || '--';
+    document.getElementById('totalAttempts').textContent = s.attempts || 0;
+  }
+
+  // ---------- Tabs ----------
+  let selectedCats = new Set(Object.keys(CATS));
+  function renderTabs(){
+    const wrap = document.getElementById('tabList');
+    wrap.innerHTML = '';
+    const allTab = document.createElement('div');
+    allTab.className = 'tab active'; allTab.dataset.key = 'all';
+    allTab.innerHTML = `<span class="dot"></span>Tất cả (${ALL_Q.length})`;
+    wrap.appendChild(allTab);
+    Object.entries(CATS).forEach(([key,label])=>{
+      const count = ALL_Q.filter(q=>q.cat===key).length;
+      const t = document.createElement('div');
+      t.className = 'tab'; t.dataset.key = key;
+      t.innerHTML = `<span class="dot"></span>${label} (${count})`;
+      wrap.appendChild(t);
+    });
+    wrap.querySelectorAll('.tab').forEach(t=>{
+      t.addEventListener('click', ()=>{
+        sndClick();
+        if(t.dataset.key==='all'){
+          selectedCats = new Set(Object.keys(CATS));
+          wrap.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+        } else {
+          wrap.querySelector('[data-key="all"]').classList.remove('active');
+          if(selectedCats.has(t.dataset.key) && selectedCats.size>1){
+            selectedCats.delete(t.dataset.key); t.classList.remove('active');
+          } else if(!selectedCats.has(t.dataset.key)){
+            if(selectedCats.size===Object.keys(CATS).length){ selectedCats = new Set(); wrap.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); }
+            selectedCats.add(t.dataset.key); t.classList.add('active');
+          }
+          if(selectedCats.size===Object.keys(CATS).length){ wrap.querySelector('[data-key="all"]').classList.add('active'); }
+        }
+      });
+    });
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  // ---------- Quiz flow ----------
+  function startQuiz(mode, opts={}){
+    const filtered = ALL_Q.filter(q=>selectedCats.has(q.cat));
+    let pool = shuffle(filtered);
+    if(mode==='exam'){ pool = pool.slice(0, opts.count); }
+    state = { pool, idx:0, score:0, streak:0, bestStreakRun:0, answered:false, wrongList:[], mode, timer:null, timeLeft: opts.time||0 };
+    document.getElementById('setupScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    document.getElementById('qTotal').textContent = pool.length;
+    const timerBox = document.getElementById('timerBox');
+    if(mode==='exam'){ timerBox.classList.remove('hidden'); state.timer = setInterval(tick, 1000); updateTimerDisplay(); }
+    else { timerBox.classList.add('hidden'); }
+    renderQuestion();
+  }
+
+  function tick(){
+    state.timeLeft--; updateTimerDisplay();
+    if(state.timeLeft<=0){ clearInterval(state.timer); finishQuiz(); }
+  }
+  function updateTimerDisplay(){
+    const m = Math.floor(state.timeLeft/60), s = state.timeLeft%60;
+    const box = document.getElementById('timerBox');
+    box.textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+    box.classList.toggle('warn', state.timeLeft<=30);
+  }
+
+  function renderQuestion(){
+    state.answered = false;
+    const q = state.pool[state.idx];
+    document.getElementById('qIndex').textContent = state.idx+1;
+    document.getElementById('scoreNum').textContent = state.score;
+    document.getElementById('streakNum').textContent = state.streak;
+    document.getElementById('qCatTag').textContent = CATS[q.cat];
+    document.getElementById('qCatTag').className = 'qtag ' + q.cat;
+    document.getElementById('qIdTag').textContent = 'Q-' + String(q.id).padStart(3,'0');
+    document.getElementById('cardStrip').className = 'card-strip ' + q.cat;
+    document.getElementById('qText').textContent = q.q;
+    document.getElementById('progressBar').style.width = ((state.idx)/state.pool.length*100)+'%';
+    document.getElementById('nextBtn').classList.add('hidden');
+    const existingStamp = document.querySelector('.stamp');
+    if(existingStamp) existingStamp.remove();
+    const list = document.getElementById('optionsList');
+    list.innerHTML = '';
+    ['A','B','C','D'].forEach(letter=>{
+      const div = document.createElement('div');
+      div.className = 'option';
+      div.innerHTML = `<span class="letter">${letter}</span><span>${q.options[letter]}</span>`;
+      div.addEventListener('click', ()=> selectAnswer(letter, q, div));
+      list.appendChild(div);
+    });
+  }
+
+  function selectAnswer(letter, q, el){
+    if(state.answered) return;
+    state.answered = true;
+    sndClick();
+    const options = document.querySelectorAll('.option');
+    options.forEach(o=>o.classList.add('disabled'));
+    const isCorrect = letter === q.answer;
+    const cardBody = document.querySelector('.card-body');
+    const stamp = document.createElement('div');
+    if(isCorrect){
+      el.classList.add('correct');
+      state.score++; state.streak++;
+      state.bestStreakRun = Math.max(state.bestStreakRun, state.streak);
+      sndCorrect();
+      stamp.className = 'stamp good'; stamp.textContent = 'Đúng';
+      if(state.streak>0 && state.streak%5===0){ fireConfetti(70); }
+    } else {
+      el.classList.add('wrong');
+      const correctEl = Array.from(options).find(o=>o.querySelector('.letter').textContent===q.answer);
+      if(correctEl) correctEl.classList.add('correct');
+      state.streak = 0;
+      state.wrongList.push({q, picked:letter});
+      sndWrong();
+      stamp.className = 'stamp bad'; stamp.textContent = 'Sai';
+    }
+    document.querySelector('.card').appendChild(stamp);
+    document.getElementById('scoreNum').textContent = state.score;
+    document.getElementById('streakNum').textContent = state.streak;
+    document.getElementById('nextBtn').classList.remove('hidden');
+  }
+
+  function nextQuestion(){
+    sndClick();
+    state.idx++;
+    if(state.idx >= state.pool.length){ finishQuiz(); }
+    else { renderQuestion(); }
+  }
+
+  function finishQuiz(){
+    if(state.timer) clearInterval(state.timer);
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+    const total = state.pool.length;
+    const pct = total? Math.round(state.score/total*100) : 0;
+    document.getElementById('resultScore').textContent = `${state.score} / ${total}`;
+    document.getElementById('resultPct').textContent = `${pct}%`;
+    let msg, emoji;
+    if(pct>=90){ msg='Xuất sắc — kiến thức vững vàng.'; emoji='🏆'; }
+    else if(pct>=70){ msg='Khá tốt, ôn thêm chút nữa nhé.'; emoji='✅'; }
+    else if(pct>=50){ msg='Tạm ổn, cần ôn lại nhiều hơn.'; emoji='📎'; }
+    else { msg='Cần ôn tập kỹ hơn — cố lên.'; emoji='📌'; }
+    document.getElementById('resultMsg').textContent = msg + (state.bestStreakRun>=5? ` Streak cao nhất: ${state.bestStreakRun}.`:'');
+    document.getElementById('resultEmoji').textContent = emoji;
+    document.getElementById('reviewList').innerHTML = '';
+    document.getElementById('reviewList').classList.add('hidden');
+    sndFinish();
+    if(pct>=70){ fireConfetti(150); }
+
+    const stats = loadStats();
+    stats.best = Math.max(stats.best||0, state.score);
+    stats.bestStreak = Math.max(stats.bestStreak||0, state.bestStreakRun);
+    stats.attempts = (stats.attempts||0)+1;
+    saveStats(stats);
+  }
+
+  function showReview(){
+    const wrap = document.getElementById('reviewList');
+    wrap.classList.remove('hidden');
+    if(state.wrongList.length===0){
+      wrap.innerHTML = '<div class="review-item" style="border-left-color:var(--teal); text-align:center;">Không có câu sai nào — hoàn hảo.</div>';
+      return;
+    }
+    wrap.innerHTML = `<div style="color:var(--muted); font-size:.82rem; margin-bottom:10px; font-family:\'IBM Plex Mono\',monospace;">CÁC CÂU TRẢ LỜI SAI (${state.wrongList.length})</div>`;
+    state.wrongList.forEach(item=>{
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      div.innerHTML = `
+        <div class="rq">${item.q.q}</div>
+        <div class="ra">Bạn chọn: ${item.picked}. ${item.q.options[item.picked]}</div>
+        <div class="ra correct">Đáp án đúng: ${item.q.answer}. ${item.q.options[item.q.answer]}</div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function resetHome(){
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('setupScreen').classList.remove('hidden');
+    document.getElementById('examOptions').style.display = 'none';
+    renderHomeStats();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', ()=>startQuiz('practice'));
+  document.getElementById('examBtn').addEventListener('click', ()=>{
+    const box = document.getElementById('examOptions');
+    box.style.display = box.style.display==='none' ? 'flex':'none';
+  });
+  document.getElementById('examStartBtn').addEventListener('click', ()=>{
+    const count = parseInt(document.getElementById('examCount').value,10);
+    const time = parseInt(document.getElementById('examTime').value,10);
+    startQuiz('exam', {count, time});
+  });
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+  document.getElementById('quitBtn').addEventListener('click', ()=>{
+    if(confirm('Thoát bài làm hiện tại?')){ if(state.timer) clearInterval(state.timer); resetHome(); }
+  });
+  document.getElementById('restartBtn').addEventListener('click', resetHome);
+  document.getElementById('homeBtn').addEventListener('click', resetHome);
+  document.getElementById('reviewBtn').addEventListener('click', showReview);
+
+  renderTabs();
+  renderHomeStats();
+})();
+</script>
+</body>
+</html>
